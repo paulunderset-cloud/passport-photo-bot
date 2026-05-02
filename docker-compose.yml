@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: passport-photo-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Uncomment to run bots alongside API
+  # bot-ru:
+  #   build: .
+  #   container_name: passport-photo-bot-ru
+  #   command: python -m bots.bot_ru
+  #   env_file:
+  #     - .env
+  #   volumes:
+  #     - ./data:/app/data
+  #   restart: unless-stopped
+  #   depends_on:
+  #     - api
+  #
+  # bot-global:
+  #   build: .
+  #   container_name: passport-photo-bot-global
+  #   command: python -m bots.bot_global
+  #   env_file:
+  #     - .env
+  #   volumes:
+  #     - ./data:/app/data
+  #   restart: unless-stopped
+  #   depends_on:
+  #     - api
